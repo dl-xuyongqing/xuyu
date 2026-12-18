@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="没眼缘：无需注册的临时加密对话与一次性密钥分享。用短链接建立 WebRTC 加密直连，也可以把密钥封进只能打开一次的链接。"
+    />
+    <meta name="theme-color" content="#090c0b" />
+    <meta name="color-scheme" content="dark" />
+    <title>没眼缘 · 临时对话与一次性密钥分享</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#app">跳到主要内容</a>
+
+    <div class="app-shell">
+      <header class="site-header">
+        <button class="brand" id="brand-home" type="button" aria-label="没眼缘，返回首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 42 24" fill="none">
+              <circle cx="6" cy="12" r="4" fill="currentColor" />
+              <circle cx="36" cy="12" r="4" stroke="currentColor" stroke-width="1.6" />
+              <path d="M11.5 12h19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="1.5 4" />
+            </svg>
+          </span>
+          <span class="brand-name">没眼缘</span>
+          <span class="brand-tag">只此一次</span>
+        </button>
+
+        <div class="header-meta">
+          <span class="secure-status"><i aria-hidden="true"></i>端到端加密</span>
+          <span class="header-note">无需注册 · 不存档</span>
+          <button class="icon-btn" type="button" data-open-help aria-label="查看连接说明与网络限制" title="连接说明">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+              <path d="M9.6 9.4a2.5 2.5 0 1 1 3.9 2c-.9.6-1.5 1.1-1.5 2.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              <circle cx="12" cy="16.8" r="1" fill="currentColor" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="app" class="main-content" tabindex="-1">
+        <!-- 首页 -->
+        <section id="view-home" class="view home-view">
+          <div class="home-stage">
+            <div class="home-intro">
+              <p class="eyebrow"><span class="eyebrow-dot"></span>PRIVATE P2P CHANNEL</p>
+              <h1 class="hero-title">两个人，<br /><span>一条直连。</span></h1>
+              <p class="hero-lead">
+                不用注册，也没有聊天服务器。<br />
+                <span>说完就散，什么都不留下。</span>
+              </p>
+
+              <div class="signal-art" aria-hidden="true">
+                <span class="signal-end"><i></i><span>你</span></span>
+                <span class="signal-wire">
+                  <span class="signal-wire-label">加密直连</span>
+                  <span class="signal-packet"></span>
+                </span>
+                <span class="signal-end signal-end-peer"><i></i><span>对方</span></span>
+              </div>
+
+              <a class="secret-entry" href="./secret.html">
+                <span class="secret-entry-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <rect x="5" y="10" width="14" height="11" rx="3" stroke="currentColor" stroke-width="1.6" />
+                    <path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    <circle cx="12" cy="15" r="1.3" fill="currentColor" />
+                    <path d="M12 16.3v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span class="secret-entry-copy">
+                  <strong>一次性密钥分享</strong>
+                  <span>把密码、API Key 封进只能打开一次的链接</span>
+                </span>
+                <svg class="secret-entry-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M5 12h14M13.5 6.5 19 12l-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </div>
+
+            <aside class="connect-card" data-intent="create" aria-label="发起或加入加密连接">
+              <div class="intent-switch" role="group" aria-label="选择操作">
+                <button id="intent-create-tab" class="intent-tab is-active" type="button" aria-pressed="true">
+                  发起连接
+                </button>
+                <button id="intent-join-tab" class="intent-tab" type="button" aria-pressed="false">
+                  加入连接
+                </button>
+              </div>
+
+              <div class="connect-card-body">
+                <div class="choice-row create-only">
+                  <span class="field-label" id="ttl-field-label">连接有效期</span>
+                  <fieldset class="ttl-picker" aria-labelledby="ttl-field-label">
+                    <legend class="sr-only">连接有效期</legend>
+                    <label>
+                      <input type="radio" name="ttl" value="2" />
+                      <span>2 分钟</span>
+                    </label>
+                    <label>
+                      <input type="radio" name="ttl" value="5" checked />
+                      <span>5 分钟</span>
+                    </label>
+                    <label>
+                      <input type="radio" name="ttl" value="10" />
+                      <span>10 分钟</span>
+                    </label>
+                  </fieldset>
+                </div>
+
+                <div class="create-only">
+                  <button class="btn btn-primary btn-create" id="btn-create-link" type="button">
+                    <span>生成邀请短链接</span>
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M5 12h14M13.5 6.5 19 12l-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                  <p id="create-link-error" class="field-error" role="alert" hidden></p>
+                  <p class="create-footnote">短链接在本机生成，不经过任何服务器。</p>
+                </div>
+
+                <div class="join-only">
+                  <form id="join-link-form" class="join-room-form" novalidate>
+                    <div class="room-field">
+                      <label for="join-link-input">邀请短链接</label>
+                      <textarea
+                        id="join-link-input"
+                        class="link-input"
+                        rows="2"
+                        autocomplete="off"
+                        spellcheck="false"
+                        placeholder="粘贴对方发来的邀请短链接"
+                      ></textarea>
+                    </div>
+                    <p id="join-link-error" class="field-error" role="alert" hidden></p>
+                    <button id="btn-join-link" class="btn btn-secondary btn-join" type="submit">
+                      打开并生成应答短链接
+                    </button>
+                  </form>
+                  <p class="create-footnote">打开后在本机生成应答短链接，再发回给发起方。</p>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- 短链接等待与连接 -->
+        <section id="view-connect" class="view workspace-view" hidden>
+          <div class="workspace-shell">
+            <header class="section-heading">
+              <div class="heading-top">
+                <p class="eyebrow" id="connect-step-label"><span class="eyebrow-dot"></span>PRIVATE CONNECTION</p>
+                <div class="countdown" id="connect-countdown" aria-live="off">
+                  <span>剩余有效</span>
+                  <strong>05:00</strong>
+                  <span class="countdown-track" aria-hidden="true"><i></i></span>
+                </div>
+              </div>
+              <h1 id="connect-title">邀请已生成，<span>发给对方。</span></h1>
+              <p id="connect-description">把邀请短链接发给对方，对方打开后会生成应答短链接。</p>
+            </header>
+
+            <article class="panel panel-primary">
+              <div class="panel-head sr-only">
+                <span class="mono-label" id="connect-role-label">INVITE SHORT LINK</span>
+                <h2 id="connect-panel-title">把邀请短链接发给对方</h2>
+              </div>
+
+              <div id="link-share-section" class="short-link-box" hidden>
+                <label for="short-link-output" id="short-link-label">邀请短链接</label>
+                <textarea
+                  id="short-link-output"
+                  class="short-link-output"
+                  rows="3"
+                  readonly
+                  spellcheck="false"
+                  autocomplete="off"
+                ></textarea>
+                <p id="short-link-meta" class="short-link-meta"></p>
+                <button id="btn-copy-short-link" class="btn btn-primary btn-small" type="button">
+                  复制短链接
+                </button>
+              </div>
+
+              <div id="answer-section" class="manual-answer-section" hidden>
+                <p class="divider-label"><span>对方生成应答后，把应答短链接粘贴到这里</span></p>
+                <form id="answer-form" class="answer-entry" novalidate>
+                  <label for="answer-input">应答短链接</label>
+                  <textarea
+                    id="answer-input"
+                    rows="2"
+                    spellcheck="false"
+                    autocomplete="off"
+                    placeholder="粘贴对方发回的应答短链接"
+                  ></textarea>
+                  <p id="answer-error" class="field-error" role="alert" hidden></p>
+                  <button id="btn-connect-answer" class="btn btn-secondary" type="submit">
+                    建立点对点连接
+                  </button>
+                </form>
+              </div>
+
+              <div id="connect-progress-note" class="progress-note" hidden>
+                <span class="spinner" aria-hidden="true"></span>
+                <span id="connect-progress-text">正在准备连接信息…</span>
+              </div>
+
+              <div class="action-row connect-actions">
+                <button id="btn-destroy-connect" class="btn btn-ghost btn-danger-text" type="button">
+                  放弃本次连接
+                </button>
+                <button class="quiet-link" type="button" data-open-help>连接说明与网络限制</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 聊天 -->
+        <section id="view-chat" class="view chat-view" hidden>
+          <div class="chat-shell">
+            <header class="chat-header">
+              <div class="chat-peer">
+                <span class="online-dot" aria-hidden="true"></span>
+                <div>
+                  <strong id="chat-status-title">端到端直连已建立</strong>
+                  <span class="chat-sub">消息只存在于当前页面内存</span>
+                </div>
+              </div>
+              <div class="chat-meta">
+                <span class="safety-chip" title="双方可口头核对安全码，确认连接未被替换">
+                  <span class="safety-label">安全码</span>
+                  <strong id="safety-code">---- ----</strong>
+                </span>
+                <button id="btn-end-chat" class="btn-chat-end" type="button">结束并清除</button>
+              </div>
+            </header>
+
+            <div id="chat-warning" class="chat-warning" role="alert" hidden></div>
+
+            <div id="messages" class="messages" aria-live="polite" aria-label="对话消息">
+              <div id="messages-empty" class="chat-empty">
+                <div class="empty-visual" aria-hidden="true">
+                  <svg viewBox="0 0 120 32" fill="none">
+                    <circle cx="10" cy="16" r="5" fill="currentColor" />
+                    <path d="M22 16h76" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="1.5 6" opacity=".55" />
+                    <circle cx="110" cy="16" r="5" stroke="currentColor" stroke-width="1.5" />
+                  </svg>
+                </div>
+                <h2>通道已建立</h2>
+                <p>没有历史记录，也没有云端副本。关闭或刷新页面后，这里的一切都会消失。</p>
+              </div>
+            </div>
+
+            <form id="composer" class="composer" autocomplete="off">
+              <textarea
+                id="message-input"
+                rows="1"
+                maxlength="2000"
+                placeholder="写点什么…"
+                aria-label="输入消息"
+                title="Enter 发送，Shift + Enter 换行"
+              ></textarea>
+              <button id="btn-send" class="btn-send" type="submit" aria-label="发送消息">
+                <span>发送</span>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="m5 12 14-7-4.2 14-3.1-5.6L5 12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                  <path d="m11.7 13.4 3.3-3.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </button>
+            </form>
+            <div class="composer-meta">
+              <span class="keyboard-hint">Enter 发送 · Shift + Enter 换行</span>
+              <span id="char-count">0 / 2000</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 已结束 -->
+        <section id="view-ended" class="view centered-view" hidden>
+          <article class="panel ended-card">
+            <div class="ended-visual" id="ended-visual" aria-hidden="true">
+              <svg viewBox="0 0 72 28" fill="none">
+                <circle cx="8" cy="14" r="5" fill="currentColor" />
+                <path d="M18 14h13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                <path d="M41 14h13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                <circle cx="64" cy="14" r="5" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+            </div>
+            <p class="eyebrow" id="ended-eyebrow"><span class="eyebrow-dot"></span>SESSION ENDED</p>
+            <h1 id="ended-title">对话已结束。</h1>
+            <p class="invite-lead" id="ended-message">所有消息和密钥都已从当前页面清除。</p>
+            <div class="cleared-stamp">
+              <span aria-hidden="true">✓</span>
+              消息、密钥与连接信息已从本页清除
+            </div>
+            <div class="action-row action-row-center">
+              <button id="btn-restart" class="btn btn-primary" type="button">重新生成短链接</button>
+              <button id="btn-ended-home" class="btn btn-ghost" type="button">返回首页</button>
+            </div>
+          </article>
+        </section>
+
+        <!-- 连接错误 -->
+        <section id="view-error" class="view centered-view" hidden>
+          <article class="panel ended-card">
+            <div class="ended-visual ended-visual-error" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none">
+                <path d="M16 9v9" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <circle cx="16" cy="23" r="1.4" fill="currentColor" />
+                <circle cx="16" cy="16" r="11" stroke="currentColor" stroke-width="1.8" />
+              </svg>
+            </div>
+            <p class="eyebrow"><span class="eyebrow-dot"></span>CONNECTION ERROR</p>
+            <h1 id="error-title">无法继续。</h1>
+            <p class="invite-lead" id="error-message">请检查网络连接后重试。</p>
+            <div class="action-row action-row-center">
+              <button id="btn-error-home" class="btn btn-primary" type="button">返回首页</button>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <dialog id="help-dialog" class="sheet-dialog" aria-labelledby="help-title">
+      <form method="dialog" class="sheet-form">
+        <header class="sheet-head">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-dot"></span>HOW IT WORKS</p>
+            <h2 id="help-title">连接说明与网络限制</h2>
+          </div>
+          <button class="dialog-close" aria-label="关闭连接说明" value="close">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </button>
+        </header>
+
+        <div class="sheet-content">
+          <section>
+            <h3>短链接模式</h3>
+            <p>邀请短链接和应答短链接都在本机生成，需要由你们通过可信渠道手动发给对方，不经过任何服务器。链接里包含建立连接所需的一次性信息，请不要公开发布。</p>
+          </section>
+          <section>
+            <h3>一次性密钥分享</h3>
+            <p>首页的“一次性密钥分享”会把内容在本机加密后交给 Worker 临时保存密文。解密密钥只留在链接的 # 片段里，对方打开后读取即删除，未读取的到期自动失效。</p>
+          </section>
+          <section>
+            <h3>连接期间会发生什么</h3>
+            <p>邀请方请保持页面打开，刷新、关闭或放弃后连接信息会立即失效。建立直连后，双方可以核对顶部的 8 位安全码。消息不经过服务器，仅保存在当前页面内存中；关闭、刷新或点击“结束并清除”后即消失。</p>
+          </section>
+          <section>
+            <h3>网络限制</h3>
+            <p>项目只使用免费公共 STUN 尝试 NAT 穿透，不配置 TURN 中继，因此不会产生中继流量费用。同一 Wi-Fi 下通常可以直接连接；VPN 拦截 UDP、对称 NAT、公司或酒店网络可能导致无法建立直连——可以尝试关闭 VPN 或让双方连接到同一 Wi-Fi。</p>
+          </section>
+          <p class="sheet-note">这是应用层的零持久化：不使用 localStorage、sessionStorage、IndexedDB、Cookie 或 Service Worker。浏览器或操作系统仍可能因崩溃转储、交换分区等原因短暂保留内存副本，因此不等同于硬件级安全擦除。</p>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog
+      id="confirm-dialog"
+      class="confirm-dialog"
+      aria-labelledby="confirm-title"
+      aria-describedby="confirm-message"
+    >
+      <form method="dialog" class="confirm-form">
+        <div class="confirm-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 8v5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+            <circle cx="12" cy="16.5" r="1" fill="currentColor" />
+            <path d="M12 3.5 21 19H3L12 3.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <h2 id="confirm-title">确认销毁？</h2>
+        <p id="confirm-message">销毁后将无法恢复。</p>
+        <div class="confirm-actions">
+          <button class="btn btn-ghost" value="cancel">取消</button>
+          <button class="btn btn-danger" id="confirm-ok" value="confirm">确认销毁</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
