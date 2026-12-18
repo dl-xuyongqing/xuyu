@@ -10,7 +10,8 @@
  *          --remote-allow-origins=* --user-data-dir=%TEMP%\p2p-secret-e2e about:blank
  *
  * Then: node scripts/verify-secret-e2e.mjs
- * Screenshots are written to the OS temp directory by default.
+ * Screenshots are written to ../verify-pic/xuyu/docs/secret-share by default
+ * (E:\github-code\verify-pic\xuyu\docs\secret-share in this workspace).
  *
  * Set SECRET_E2E_DEBUG to use another DevTools endpoint, SECRET_E2E_SITE to
  * test a different secret.html URL, SECRET_E2E_API_ORIGIN to point at another
@@ -18,8 +19,8 @@
  */
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { parseSecretFragment } from '../site/src/secretshare.js';
 
@@ -30,7 +31,10 @@ const API_ORIGIN =
   (['127.0.0.1', 'localhost', '::1'].includes(new URL(SITE_URL).hostname)
     ? 'http://127.0.0.1:8787'
     : 'https://xuyu-api.302733788.workers.dev');
-const SHOT_DIR = process.env.SECRET_E2E_SHOTS || join(tmpdir(), 'xuyu-e2e-shots');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SHOT_DIR =
+  process.env.SECRET_E2E_SHOTS ||
+  join(REPO_ROOT, '..', 'verify-pic', 'xuyu', 'docs', 'secret-share');
 
 const PLAINTEXT = [
   'sk-live-须臾-测试-key-🔑',
