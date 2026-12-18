@@ -18,9 +18,9 @@ test('two peers derive the same AES-GCM key and matching safety code', async () 
   const receiverKey = await deriveSessionKey(receiver.privateKey, initiator.publicJwk, inviteId);
 
   const aad = messageAdditionalData(inviteId);
-  const encrypted = await encryptJson(initiatorKey, { kind: 'message', text: '你好，没眼缘' }, aad);
+  const encrypted = await encryptJson(initiatorKey, { kind: 'message', text: '你好，须臾' }, aad);
   const decrypted = await decryptJson(receiverKey, encrypted, aad);
-  assert.deepEqual(decrypted, { kind: 'message', text: '你好，没眼缘' });
+  assert.deepEqual(decrypted, { kind: 'message', text: '你好，须臾' });
 
   const codeA = await deriveSafetyCode(initiator.publicJwk, receiver.publicJwk, inviteId);
   const codeB = await deriveSafetyCode(receiver.publicJwk, initiator.publicJwk, inviteId);

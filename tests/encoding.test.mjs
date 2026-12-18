@@ -100,7 +100,7 @@ test('compact signal format shrinks valid WebRTC SDP and preserves negotiation d
 });
 
 test('share URLs use compact kind tokens and still parse legacy links', () => {
-  const base = 'https://example.github.io/meiyanyuan/';
+  const base = 'https://example.github.io/xuyu/';
   const inviteUrl = buildShareUrl(base, 'invite', 'cAbC_123');
   assert.equal(inviteUrl, `${base}#i=cAbC_123`);
   assert.deepEqual(parseHashSignal(new URL(inviteUrl).hash), {

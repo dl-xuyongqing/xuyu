@@ -4,15 +4,15 @@ import worker, { isAllowedOrigin } from '../worker/index.js';
 
 test('worker exposes health and no longer exposes the removed short-code signaling endpoint', async () => {
   const health = await worker.fetch(
-    new Request('https://meiyanyuan-api.example/api/health'),
+    new Request('https://xuyu-api.example/api/health'),
     {}
   );
   assert.equal(health.status, 200);
   assert.equal(health.headers.get('Cache-Control'), 'no-store');
-  assert.deepEqual(await health.json(), { ok: true, service: 'meiyanyuan-api' });
+  assert.deepEqual(await health.json(), { ok: true, service: 'xuyu-api' });
 
   const removedSignal = await worker.fetch(
-    new Request('https://meiyanyuan-api.example/ws?room=12345678', {
+    new Request('https://xuyu-api.example/ws?room=12345678', {
       headers: {
         Origin: 'http://127.0.0.1:4173',
         Upgrade: 'websocket'
@@ -24,7 +24,7 @@ test('worker exposes health and no longer exposes the removed short-code signali
 
   for (const path of ['/', '/api/unknown', '/ws']) {
     const response = await worker.fetch(
-      new Request(`https://meiyanyuan-api.example${path}`),
+      new Request(`https://xuyu-api.example${path}`),
       {}
     );
     assert.equal(response.status, 404);

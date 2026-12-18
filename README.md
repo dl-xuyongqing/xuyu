@@ -1,4 +1,4 @@
-# 没眼缘 · 只此一次
+# 须臾 · 只此一次
 
 > 聊完就散，看完就删。有些话，到这里就好。
 
@@ -9,7 +9,7 @@
 
 聊天内容只走浏览器之间的 WebRTC 点对点加密连接，不使用 TURN，不绑定银行卡，也不产生中继流量费用。消息只存在于当前页面内存中，关闭、刷新或销毁后立即消失。
 
-项目名 `meiyanyuan`（没眼缘），Worker 名为 `meiyanyuan-api`。一次性密钥分享与聊天相互独立：聊天短链接不依赖服务器，Worker 只为一次性密钥分享暂存密文。为兼容改名前的分享链接，客户端加密协议命名空间仍沿用历史值 `p2p-ephemeral-chat`。
+项目名 `xuyu`（须臾），Worker 名为 `xuyu-api`。一次性密钥分享与聊天相互独立：聊天短链接不依赖服务器，Worker 只为一次性密钥分享暂存密文。为兼容改名前的分享链接，客户端加密协议命名空间仍沿用历史值 `p2p-ephemeral-chat`。
 
 ## 功能
 
@@ -47,7 +47,7 @@
 
 ### 一次性密钥分享（`/secret.html`）
 
-1. 打开首页左下方的“一次性密钥分享”入口，或直接访问 `/secret.html`。线上地址是 `https://dl-xuyongqing.github.io/meiyanyuan/secret.html`，本地地址是 `http://127.0.0.1:4173/secret.html`。
+1. 打开首页左下方的“一次性密钥分享”入口，或直接访问 `/secret.html`。线上地址是 `https://dl-xuyongqing.github.io/xuyu/secret.html`，本地地址是 `http://127.0.0.1:4173/secret.html`。
 2. 输入要分享的 API Key、密码或任意敏感文本（最多 4096 字节 UTF-8，按原样加密，不去除空格或换行），选择领取有效期（5 分钟 / 1 小时 / 24 小时 / 3 天），点击“生成一次性链接”。
 3. 内容在本机浏览器内用 AES-256-GCM 加密后才上传；页面上传成功后立即清空输入框，并给出一条形如 `secret.html#s=1.<id>.<key>` 的链接。
 4. 通过可信渠道把链接发给对方。对方打开链接时只会看到开启页，**不会自动领取**；确认后再点击“打开并查看（仅一次）”。此时 Worker 在同一个事务中返回并删除密文，浏览器随后用 `#` 片段中的密钥在本机解密并展示。
@@ -62,13 +62,13 @@
 
 ## 配置 Cloudflare Worker（仅一次性密钥分享需要）
 
-短链接聊天不需要部署 Worker。一次性密钥分享使用独立 Worker `meiyanyuan-api`，不影响其他服务。
+短链接聊天不需要部署 Worker。一次性密钥分享使用独立 Worker `xuyu-api`，不影响其他服务。
 
 配置文件位于 `worker/wrangler.jsonc`：
 
 ```jsonc
 {
-  "name": "meiyanyuan-api",
+  "name": "xuyu-api",
   "main": "index.js",
   "compatibility_date": "2026-09-28",
   "workers_dev": true,
@@ -97,19 +97,19 @@ npm run worker:deploy
 部署成功后 Wrangler 会显示：
 
 ```text
-https://meiyanyuan-api.302733788.workers.dev
+https://xuyu-api.302733788.workers.dev
 ```
 
 打开下面的地址检查健康状态：
 
 ```text
-https://meiyanyuan-api.302733788.workers.dev/api/health
+https://xuyu-api.302733788.workers.dev/api/health
 ```
 
 应返回：
 
 ```json
-{"ok":true,"service":"meiyanyuan-api"}
+{"ok":true,"service":"xuyu-api"}
 ```
 
 一次性密钥 API 位于 `POST /api/secrets`、`GET /api/secrets/:id` 和 `DELETE /api/secrets/:id`，并由 `ALLOWED_ORIGINS` 做浏览器来源校验。Worker 不提供任何 WebSocket 或信令接口。
@@ -121,7 +121,7 @@ https://meiyanyuan-api.302733788.workers.dev/api/health
 前端在 `site/src/config.js` 中选择一次性密钥 API 地址：本地预览使用 `http://127.0.0.1:8787/api/secrets`，线上页面使用：
 
 ```js
-const SECRET_API_BASE = 'https://meiyanyuan-api.302733788.workers.dev/api/secrets';
+const SECRET_API_BASE = 'https://xuyu-api.302733788.workers.dev/api/secrets';
 ```
 
 如果更换 Worker 名称、Cloudflare 账号、绑定自定义域名或修改 GitHub Pages 来源域名，需要同步修改 `SECRET_API_BASE`、`site/secret.html` 中 CSP 的 `connect-src` 和 `worker/wrangler.jsonc` 中的 `ALLOWED_ORIGINS`，然后重新执行：
@@ -176,7 +176,7 @@ npm test
 npm run verify:secret
 ```
 
-该脚本用真实浏览器走完“生成 → 开启页不自动读取 → 只读取一次 → 刷新后不显示 → 二次打开 404 → 作废后 404”，并检查请求中没有明文或解密密钥、390px 手机视口不横向溢出、页面没有 CSP 报错；它还会确认首页已经不再出现短码入口，并用两个页面验证短链接聊天的双向收发。验证截图会写到 `docs/secret-share/`。
+该脚本用真实浏览器走完“生成 → 开启页不自动读取 → 只读取一次 → 刷新后不显示 → 二次打开 404 → 作废后 404”，并检查请求中没有明文或解密密钥、390px 手机视口不横向溢出、页面没有 CSP 报错；它还会确认首页已经不再出现短码入口，并用两个页面验证短链接聊天的双向收发。验证截图默认写到系统临时目录，可用 `SECRET_E2E_SHOTS` 指定目录。
 
 ## 网络与连接限制
 
@@ -273,9 +273,8 @@ Web Crypto 需要安全上下文，GitHub Pages 的 HTTPS 和本地 `http://127.
 │       ├── protocol.js                 # 短链接载荷与聊天消息校验
 │       └── webrtc.js                   # WebRTC 连接封装
 ├── worker/
-│   ├── index.js                        # meiyanyuan-api Worker 与 Secret Durable Object
+│   ├── index.js                        # xuyu-api Worker 与 Secret Durable Object
 │   └── wrangler.jsonc                  # 一次性密钥分享 Worker 配置
-├── docs/secret-share/                  # 端到端验证截图
 ├── scripts/
 │   ├── serve.mjs                       # 无依赖本地预览服务器
 │   └── verify-secret-e2e.mjs           # 可选的真实浏览器端到端检查

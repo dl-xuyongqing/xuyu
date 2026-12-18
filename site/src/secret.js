@@ -21,12 +21,12 @@ const DEFAULT_CREATE_LABEL = '生成一次性链接';
 const DEFAULT_OPEN_LABEL = '打开并查看（仅一次）';
 
 const VIEW_TITLES = Object.freeze({
-  create: '一次性密钥分享 · 没眼缘',
-  created: '一次性链接已生成 · 没眼缘',
-  open: '有一条密钥等你开启 · 没眼缘',
-  reveal: '已开启 · 一次性密钥 · 没眼缘',
-  gone: '密钥已失效 · 没眼缘',
-  done: '已清除 · 没眼缘'
+  create: '一次性密钥分享 · 须臾',
+  created: '一次性链接已生成 · 须臾',
+  open: '有一条密钥等你开启 · 须臾',
+  reveal: '已开启 · 一次性密钥 · 须臾',
+  gone: '密钥已失效 · 须臾',
+  done: '已清除 · 须臾'
 });
 
 const viewElements = {

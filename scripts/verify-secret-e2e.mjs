@@ -10,7 +10,7 @@
  *          --remote-allow-origins=* --user-data-dir=%TEMP%\p2p-secret-e2e about:blank
  *
  * Then: node scripts/verify-secret-e2e.mjs
- * Screenshots are written to docs/secret-share/.
+ * Screenshots are written to the OS temp directory by default.
  *
  * Set SECRET_E2E_DEBUG to use another DevTools endpoint, SECRET_E2E_SITE to
  * test a different secret.html URL, SECRET_E2E_API_ORIGIN to point at another
@@ -18,8 +18,8 @@
  */
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { parseSecretFragment } from '../site/src/secretshare.js';
 
@@ -29,17 +29,16 @@ const API_ORIGIN =
   process.env.SECRET_E2E_API_ORIGIN ||
   (['127.0.0.1', 'localhost', '::1'].includes(new URL(SITE_URL).hostname)
     ? 'http://127.0.0.1:8787'
-    : 'https://meiyanyuan-api.302733788.workers.dev');
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SHOT_DIR = process.env.SECRET_E2E_SHOTS || join(REPO_ROOT, 'docs', 'secret-share');
+    : 'https://xuyu-api.302733788.workers.dev');
+const SHOT_DIR = process.env.SECRET_E2E_SHOTS || join(tmpdir(), 'xuyu-e2e-shots');
 
 const PLAINTEXT = [
-  'sk-live-没眼缘-测试-key-🔑',
+  'sk-live-须臾-测试-key-🔑',
   'line-two <img src=x onerror="window.__xss=1">',
   '<script>window.__xss=2</script>',
   '-----END SECRET-----'
 ].join('\n');
-const SECOND_PLAINTEXT = 'second-one-time-secret-没眼缘-2';
+const SECOND_PLAINTEXT = 'second-one-time-secret-须臾-2';
 
 mkdirSync(SHOT_DIR, { recursive: true });
 
@@ -257,7 +256,7 @@ async function main() {
   await waitFor('create view', () =>
     sender.evaluate('!document.getElementById("secret-create-view").hidden')
   );
-  assert.equal(await sender.evaluate('document.title'), '一次性密钥分享 · 没眼缘');
+  assert.equal(await sender.evaluate('document.title'), '一次性密钥分享 · 须臾');
   await sender.screenshot('01-create-desktop.png');
 
   const byteLength = Buffer.byteLength(PLAINTEXT, 'utf8');
@@ -557,10 +556,10 @@ async function main() {
   await waitFor('home page entry', () =>
     home.evaluate('Boolean(document.querySelector(".secret-entry"))')
   );
-  assert.equal(await home.evaluate('document.title'), '没眼缘 · 临时对话与一次性密钥分享');
+  assert.equal(await home.evaluate('document.title'), '须臾 · 临时对话与一次性密钥分享');
   assert.equal(
     await home.evaluate('document.querySelector(".brand-name").textContent'),
-    '没眼缘'
+    '须臾'
   );
   assert.equal(
     await home.evaluate(
@@ -604,7 +603,7 @@ async function main() {
   await sleep(350);
   await home.screenshot('12-home-entry-mobile.png');
   pass('the home page exposes the entry point on desktop and mobile without overflow');
-  pass('the home page is branded 没眼缘 and has no short-code controls or WebSocket traffic');
+  pass('the home page is branded 须臾 and has no short-code controls or WebSocket traffic');
 
   // -------------------------------------------------------------------------
   // Short-link P2P chat still works after removing short code
@@ -656,7 +655,7 @@ async function main() {
     45_000
   );
 
-  const chatMessage = '没眼缘-短链接聊天测试-你好';
+  const chatMessage = '须臾-短链接聊天测试-你好';
   await chatA.evaluate(`(() => {
     const input = document.getElementById('message-input');
     input.value = ${JSON.stringify(chatMessage)};

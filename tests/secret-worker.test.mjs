@@ -101,7 +101,7 @@ function apiRequest(method, path, { origin = ORIGIN, body, headers = {} } = {}) 
       requestHeaders.set('Content-Type', 'application/json');
     }
   }
-  return new Request(`https://meiyanyuan-api.example${path}`, init);
+  return new Request(`https://xuyu-api.example${path}`, init);
 }
 
 test('secret helper validation enforces id, envelope and ttl formats', () => {

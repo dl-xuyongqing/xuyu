@@ -1,4 +1,4 @@
-const SERVICE_NAME = 'meiyanyuan-api';
+const SERVICE_NAME = 'xuyu-api';
 const SECRET_ID_PATTERN = /^[A-Za-z0-9_-]{22}$/;
 const SECRET_IV_PATTERN = /^[A-Za-z0-9_-]{16}$/;
 const SECRET_DATA_PATTERN = /^[A-Za-z0-9_-]{22,6000}$/;

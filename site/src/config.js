@@ -42,7 +42,7 @@ const isLocalPreview =
  */
 export const SECRET_API_BASE = isLocalPreview
   ? 'http://127.0.0.1:8787/api/secrets'
-  : 'https://meiyanyuan-api.302733788.workers.dev/api/secrets';
+  : 'https://xuyu-api.302733788.workers.dev/api/secrets';
 
 export const ICE_SERVERS = Object.freeze([{ urls: PUBLIC_STUN_URLS }]);
 
